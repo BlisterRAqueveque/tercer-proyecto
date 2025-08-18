@@ -1,6 +1,8 @@
 import { request, response } from 'express';
 import * as bcrypt from 'bcrypt';
 import AppDatasource from '../../providers/datasource.provider.js';
+import jwt from 'jsonwebtoken';
+import { envs } from '../../configuration/envs.js';
 
 const repo = AppDatasource.getRepository('User');
 
@@ -39,11 +41,38 @@ const login = async (req = request, res = response) => {
     return;
   }
 
+  /**
+   ** Para crear el token, JWT requiere 3 cosas, donde 2 son obligatorias:
+    1. Un payload (información del usuario, por ejemplo)
+    2. Una seed secreta para armar la firma
+    3. Opciones adicionales
+   */
+  //* 1.
+  const payload = { id: user.id, username: user.username };
+
+  const token = jwt.sign(payload, /*2.*/ envs.JWT_SECRET, {
+    /*3.*/ expiresIn: '1h',
+  });
+
   res.status(200).json({
     ok: true,
     message: 'Login',
-    metadata: { user: { ...user, password: '***' }, token: '' },
+    metadata: { user: { ...user, password: '***' }, token }, //* Y acá devolvemos el token!!
   });
 };
 
-export const userController = { register, login };
+const findAll = async (req = request, res = response) => {
+  const users = await repo.find();
+
+  /*
+   * Pero una buena estrategia es poder obtener el usuario que realizó la consulta, digamos
+   * que queremos guardar en algún registro de logs quienes hacen muy seguido la consulta,
+   * para ello, vamos a ver el req.user:
+  */
+
+  console.log(req.user)
+
+  res.status(200).json({ ok: true, message: 'Approved', data: users });
+};
+
+export const userController = { register, login, findAll };
