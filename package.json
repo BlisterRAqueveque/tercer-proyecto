@@ -4,7 +4,7 @@
   "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "nodemon srt/index.js"
   },
   "keywords": [],
   "author": "",
@@ -19,5 +19,8 @@
     "reflect-metadata": "^0.2.2",
     "signale": "^1.4.0",
     "typeorm": "^0.3.25"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
   }
 }

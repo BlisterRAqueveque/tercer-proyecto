@@ -4,12 +4,23 @@ import AppDatasource from '../../providers/datasource.provider.js';
 
 const repo = AppDatasource.getRepository('User');
 
-const register = (req = request, res = response) => {
-  const { username, password } = req.body;
+const register = async (req = request, res = response) => {
+  const { password, ...user } = req.body;
 
-  const hashPassword = bcrypt.hash(password, 12);
+  const hashPassword = await bcrypt.hash(password, 12);
 
-  // TODO Acá tenemos que guardar el usuario
+  try {
+    const newUser = await repo.save({ ...user, password: hashPassword });
+    res.status(201).json({
+      ok: true,
+      user: { ...newUser, password: '***' },
+      message: 'User created',
+    });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ ok: false, error, message: "User can't be created" });
+  }
 };
 
 const login = async (req = request, res = response) => {
@@ -21,10 +32,18 @@ const login = async (req = request, res = response) => {
     return;
   }
   //# Acá comparamos la contraseña no hasheada con la que esta almacenada en la base de datos:
-  const isPassword = bcrypt.compare(password);
+  const isPassword = await bcrypt.compare(password, user.password);
 
   if (!isPassword) {
     res.status(401).json('Wrong password');
     return;
   }
+
+  res.status(200).json({
+    ok: true,
+    message: 'Login',
+    metadata: { user: { ...user, password: '***' }, token: '' },
+  });
 };
+
+export const userController = { register, login };

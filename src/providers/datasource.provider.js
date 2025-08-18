@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import { envs } from '../configuration/envs.js';
+import { userEntity } from '../module/user/entity/user.entity.js';
 
 const AppDatasource = new DataSource({
   type: 'mysql',
@@ -8,9 +9,9 @@ const AppDatasource = new DataSource({
   username: envs.DB_USER,
   password: envs.DB_PASS,
   database: envs.DATABASE,
-  synchronize: !envs.NODE_ENV == 'production',
+  synchronize: envs.NODE_ENV !== 'production',
   logging: false,
-  entities: [],
+  entities: [userEntity],
 });
 
 export default AppDatasource;
